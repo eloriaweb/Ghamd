@@ -665,8 +665,8 @@
 
       const AVATAR_IMAGE_SRC = 'https://i.postimg.cc/xCN4vCDz/2486C2F1-36E3-4B2B-85A3-9C0DED62D510.png';
 
-      // إعدادات Supabase (حط SUPABASE_URL حق مشروع ghamed-db)
-      const SUPABASE_URL = '';
+      // إعدادات Supabase (مشروع ghamed-db)
+      const SUPABASE_URL = 'https://vjwajfzhvbzqllosdqcm.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iCdJ3xKZmSFxvDNeujJq4A_WVZjjIpz';
 
       const avatarEl = document.getElementById('ghamedAvatarImg');
@@ -962,6 +962,26 @@
                 unlockAndPlayChime();
                 toast('وصل طلب جديد 🔔');
                 renderAdmin();
+              }
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, async () => {
+              const { data: prods } = await sbClient.from('products').select('*');
+              if (Array.isArray(prods) && prods.length) {
+                state.products = prods.map(p => ({
+                  id: String(p.id),
+                  category: p.category || 'drinks',
+                  name_ar: p.name_ar || '',
+                  name_en: p.name_en || p.name_ar || '',
+                  price: Number(p.price || 0),
+                  img: p.img || '',
+                  signature: Boolean(p.signature),
+                  available: p.available !== false,
+                  sold: Number(p.sold_count ?? 0)
+                }));
+                saveState();
+                renderProducts();
+                renderQuickUpsell();
+                if (isAdminAuthed) renderAdmin();
               }
             })
             .subscribe();
