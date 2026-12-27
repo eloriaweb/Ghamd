@@ -136,8 +136,8 @@
     .circle-icon-btn:active { transform: scale(0.95); }
 
     .brand-circle {
-      width: 124px;
-      height: 124px;
+      width: 132px;
+      height: 132px;
       border-radius: 999px;
       background: var(--espresso);
       box-shadow: 0 10px 26px rgba(46, 30, 20, 0.22);
@@ -226,7 +226,6 @@
 </head>
 <body>
 
-  <!-- Background Watermark & Soft Palm Leaves -->
   <div class="bg-watermark" aria-hidden="true">
     <div class="bg-watermark-word">غامد</div>
     <svg class="bg-palm-right" viewBox="0 0 260 360" fill="none">
@@ -265,19 +264,12 @@
 
       <div class="flex flex-col items-center text-center mb-9">
         <div id="brandLogoCircle" class="brand-circle mb-4">
-          <svg viewBox="0 0 64 42" class="w-10 h-7 -mt-0.5 mb-0.5" fill="none" aria-hidden="true">
-            <path d="M33 40 C32 32 32 25 31 17" stroke="#E8D5BE" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M31 17 C23 10 14 8 6 12 C15 13 23 16 28 21" fill="#8FA476"/>
-            <path d="M31 17 C25 8 17 3 9 3 C17 7 24 12 29 17" fill="#8FA476"/>
-            <path d="M31 17 C36 7 45 2 55 3 C46 8 38 12 33 17" fill="#8FA476"/>
-            <path d="M31 17 C40 10 51 9 59 14 C49 14 40 17 33 21" fill="#8FA476"/>
-            <path d="M31 17 C23 17 14 21 9 28 C17 24 23 22 29 22" fill="#E8D5BE"/>
-            <path d="M31 17 C39 17 48 21 54 28 C46 24 39 22 33 22" fill="#E8D5BE"/>
-            <circle cx="28" cy="22" r="1.8" fill="#D49A3A"/>
-            <circle cx="34" cy="22" r="1.8" fill="#D49A3A"/>
-          </svg>
-          <span class="text-2xl font-black tracking-wide leading-none">غامد</span>
-          <span class="text-[8px] font-bold tracking-[0.26em] text-[#D8C1A6]/90 mt-1">GHAMED</span>
+          <img
+            id="ghamedAvatarImg"
+            src="https://i.postimg.cc/xCN4vCDz/2486C2F1-36E3-4B2B-85A3-9C0DED62D510.png"
+            alt="غامد | GHAMED"
+            class="w-full h-full object-cover"
+          />
         </div>
 
         <h1 class="text-3xl font-black text-[#2E1E14] tracking-tight" data-tr="homeBrandTitle">غامد | GHAMED</h1>
@@ -452,7 +444,11 @@
             <h2 class="text-xl font-black text-[#2E1E14]" data-tr="adminHeading">لوحة التحكم والمبيعات</h2>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="adminSoundToggleBtn" class="pill-btn px-3 py-2 text-xs font-extrabold flex items-center gap-1.5 text-[#2E1E14]" title="تشغيل/كتم تنبيه الصوت">
+            <i id="adminSoundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+            <span id="adminSoundText">الصوت مفعّل</span>
+          </button>
           <button type="button" id="openAddProductBtn" class="px-4 py-2 rounded-full bg-[#9A5E34] text-white text-xs font-extrabold flex items-center gap-1.5 shadow cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span data-tr="addItemBtn">إضافة صنف</span>
@@ -528,8 +524,9 @@
         </div>
 
         <div class="soft-card w-full overflow-hidden dir-text">
-          <div class="p-4 border-b border-[#2E1E14]/10">
+          <div class="p-4 border-b border-[#2E1E14]/10 flex items-center justify-between">
             <h3 class="font-black text-sm" data-tr="ordersTitle">آخر الطلبات</h3>
+            <button type="button" id="testChimeBtn" class="px-3 py-1 rounded-full bg-[#FAF2E8] text-[#9A5E34] text-[11px] font-extrabold cursor-pointer">اختبار الصوت</button>
           </div>
           <div id="ordersList" class="divide-y divide-[#2E1E14]/10 text-xs"></div>
         </div>
@@ -565,8 +562,8 @@
 
         <div class="soft-card p-5 bg-[#FAF2E8] space-y-2 text-xs font-semibold leading-relaxed">
           <h4 class="font-black text-sm text-[#9A5E34]" data-tr="secNoteTitle">ملاحظة أمان مهمة</h4>
-          <p data-tr="secNote1">الموقع مرتبط بـ Supabase (ghamed-db) مع حفظ احتياطي محلي حتى لا يتوقف الطلب.</p>
-          <p data-tr="secNote2">تأكدي من تشغيل سكربت RLS وRPC في Supabase لحماية الطلبات وحصر الإدارة بصاحب المحل.</p>
+          <p data-tr="secNote1">في هذه المعاينة، الرمز السري يحمي الشاشة داخل المتصفح وكل النصوص محمية ضد هجمات XSS.</p>
+          <p data-tr="secNote2">عند النشر الفعلي للجميع، اربط الكود بـ Supabase Auth وRLS عشان السيرفر نفسه يمنع أي اختراق أو تعديل غير مصرح.</p>
         </div>
       </div>
     </section>
@@ -661,24 +658,64 @@
 
   <script>
     (function () {
-      const SUPABASE_URL = 'https://vjwajfzhvbzqllosdqcm.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iCdJ3xKZmSFxvDNeujJq4A_WVZjjIpz';
-      const ADMIN_EMAIL = 'malhatali69@gmail.com';
-
-      const sb = (window.supabase && typeof window.supabase.createClient === 'function')
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-        : null;
-
       const STORAGE_KEY = 'ghamed_modern_v8';
       const AUTH_KEY = 'ghamed_pin_hash_v8';
       const WA_KEY = 'ghamed_wa_number_v8';
+      const SOUND_KEY = 'ghamed_sound_enabled_v8';
 
-      const LOGO_URL = '';
-      if (LOGO_URL && LOGO_URL.startsWith('https://')) {
-        const logoCircle = document.getElementById('brandLogoCircle');
-        if (logoCircle) {
-          logoCircle.innerHTML = `<img src="${LOGO_URL}" alt="غامد | GHAMED" class="w-full h-full object-cover" />`;
-        }
+      const AVATAR_IMAGE_SRC = 'https://i.postimg.cc/xCN4vCDz/2486C2F1-36E3-4B2B-85A3-9C0DED62D510.png';
+
+      // إعدادات Supabase (حط SUPABASE_URL حق مشروع ghamed-db)
+      const SUPABASE_URL = '';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iCdJ3xKZmSFxvDNeujJq4A_WVZjjIpz';
+
+      const avatarEl = document.getElementById('ghamedAvatarImg');
+      if (avatarEl && AVATAR_IMAGE_SRC) {
+        avatarEl.src = AVATAR_IMAGE_SRC;
+      }
+
+      const sbClient = (window.supabase && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+        : null;
+
+      let soundEnabled = true;
+      try {
+        const savedSound = localStorage.getItem(SOUND_KEY);
+        if (savedSound !== null) soundEnabled = savedSound === '1';
+      } catch (e) {}
+
+      let audioCtx = null;
+      function unlockAndPlayChime() {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          [659.25, 880].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.38);
+          });
+        } catch (e) {}
+      }
+
+      function updateAdminSoundButton() {
+        const txt = document.getElementById('adminSoundText');
+        const icon = document.getElementById('adminSoundIcon');
+        if (txt) txt.textContent = soundEnabled ? 'الصوت مفعّل' : 'الصوت مكتوم';
+        if (icon) icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+        icons();
       }
 
       function simpleHash(str) {
@@ -764,8 +801,8 @@
           newPinLabel: 'الرمز السري الجديد (4 أرقام أو أكثر)',
           savePinBtn: 'حفظ الرمز الجديد',
           secNoteTitle: 'ملاحظة أمان مهمة',
-          secNote1: 'الموقع مرتبط بـ Supabase (ghamed-db) مع حفظ احتياطي محلي حتى لا يتوقف الطلب.',
-          secNote2: 'تأكدي من تشغيل سكربت RLS وRPC في Supabase لحماية الطلبات وحصر الإدارة بصاحب المحل.',
+          secNote1: 'في هذه المعاينة، الرمز السري يحمي الشاشة داخل المتصفح وكل النصوص محمية ضد هجمات XSS.',
+          secNote2: 'عند النشر الفعلي للجميع، اربط الكود بـ Supabase Auth وRLS عشان السيرفر نفسه يمنع أي اختراق أو تعديل غير مصرح.',
           orderTypes: { home: 'استلام من المحل', delivery: 'طلب توصيل', gift: 'إرسال هدية' }
         },
         en: {
@@ -822,8 +859,8 @@
           newPinLabel: 'New PIN (4+ digits/chars)',
           savePinBtn: 'Save New PIN',
           secNoteTitle: 'Security Reminder',
-          secNote1: 'Connected to Supabase (ghamed-db) with local fallback so orders never stall.',
-          secNote2: 'Ensure RLS & RPC scripts are applied in Supabase for server-side protection.',
+          secNote1: 'In this preview, the PIN locks the admin screen and all inputs are escaped against XSS.',
+          secNote2: 'For live online orders, connect Supabase Auth and RLS so the server blocks unauthorized edits.',
           orderTypes: { home: 'Pickup', delivery: 'Delivery', gift: 'Gift' }
         }
       };
@@ -853,7 +890,6 @@
       let uploadedImg = null;
       let pendingDeleteFn = null;
       let sigChart = null;
-      let salesSummaryRemote = null;
 
       function loadState() {
         try {
@@ -868,6 +904,68 @@
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      async function syncSupabaseData() {
+        if (!sbClient) return;
+        try {
+          const { data: prods } = await sbClient.from('products').select('*');
+          if (Array.isArray(prods) && prods.length) {
+            state.products = prods.map(p => ({
+              id: String(p.id),
+              category: p.category || 'drinks',
+              name_ar: p.name_ar || p.name || '',
+              name_en: p.name_en || p.name_ar || '',
+              price: Number(p.price || 0),
+              img: p.img || '',
+              signature: Boolean(p.signature),
+              available: p.available !== false,
+              sold: Number(p.sold_count ?? p.sold ?? 0)
+            }));
+          }
+          const { data: orders } = await sbClient.from('orders').select('*').order('created_at', { ascending: false }).limit(20);
+          if (Array.isArray(orders)) {
+            state.orders = orders.map(o => ({
+              id: o.order_code || o.id,
+              customer: o.customer_name || o.customer || 'عميل',
+              phone: o.phone || '',
+              type: o.order_type || o.type || 'طلب',
+              summary: o.summary || '',
+              notes: o.notes || '',
+              total: Number(o.total || 0),
+              time: 'مباشر'
+            }));
+          }
+          saveState();
+          renderProducts();
+          renderQuickUpsell();
+          if (isAdminAuthed) renderAdmin();
+        } catch (e) {}
+
+        try {
+          sbClient
+            .channel('ghamed-orders-live')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, payload => {
+              const row = payload.new || {};
+              state.orders.unshift({
+                id: row.order_code || row.id || `GH-${state.nextNum++}`,
+                customer: row.customer_name || row.customer || 'عميل',
+                phone: row.phone || '',
+                type: row.order_type || row.type || 'طلب',
+                summary: row.summary || '',
+                notes: row.notes || '',
+                total: Number(row.total || 0),
+                time: 'الآن'
+              });
+              saveState();
+              if (isAdminAuthed) {
+                unlockAndPlayChime();
+                toast('وصل طلب جديد 🔔');
+                renderAdmin();
+              }
+            })
+            .subscribe();
+        } catch (e) {}
       }
 
       function fmt(n) {
@@ -895,61 +993,11 @@
         d.className = `${danger ? 'bg-red-700' : 'bg-[#2E1E14]'} text-white px-4 py-2 rounded-full text-xs font-extrabold shadow-lg`;
         d.textContent = msg;
         wrap.appendChild(d);
-        setTimeout(() => d.remove(), 2800);
+        setTimeout(() => d.remove(), 2600);
       }
 
       function icons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
-      }
-
-      async function syncProductsFromSupabase() {
-        if (!sb) return;
-        try {
-          const { data, error } = await sb.from('products').select('*');
-          if (error || !Array.isArray(data) || !data.length) return;
-          state.products = data.map(row => ({
-            id: String(row.id),
-            category: row.category === 'sweets' ? 'sweets' : 'drinks',
-            name_ar: row.name_ar || row.name || 'صنف',
-            name_en: row.name_en || row.name_ar || 'Item',
-            price: Number(row.price) || 0,
-            img: row.img || row.image_url || '',
-            signature: Boolean(row.signature),
-            available: row.available !== false,
-            sold: Number(row.sold_count ?? row.sold ?? 0) || 0
-          }));
-          saveState();
-          renderProducts();
-          renderQuickUpsell();
-          updateCartBar();
-        } catch (e) {}
-      }
-
-      async function syncAdminDataFromSupabase() {
-        if (!sb) return;
-        try {
-          const { data: rpcData, error: rpcErr } = await sb.rpc('get_sales_summary');
-          if (!rpcErr && Array.isArray(rpcData) && rpcData[0]) {
-            salesSummaryRemote = rpcData[0];
-          }
-          const { data: ordersData, error: ordErr } = await sb
-            .from('orders')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(20);
-          if (!ordErr && Array.isArray(ordersData)) {
-            state.orders = ordersData.map(o => ({
-              id: o.order_code || o.id || 'GH',
-              customer: o.customer_name || o.customer || 'عميل',
-              phone: o.customer_phone || o.phone || '',
-              type: o.order_type || o.type || 'طلب',
-              summary: o.items_summary || o.summary || '',
-              notes: o.notes || '',
-              total: Number(o.total) || 0,
-              time: o.created_at ? new Date(o.created_at).toLocaleTimeString('ar-OM', { hour: '2-digit', minute: '2-digit' }) : 'الآن'
-            }));
-          }
-        } catch (e) {}
       }
 
       function showScreen(id) {
@@ -964,7 +1012,7 @@
           shell.classList.remove('max-w-[460px]');
           shell.classList.add('max-w-4xl');
           document.getElementById('waNumberInput').value = getWaNumber();
-          syncAdminDataFromSupabase().finally(() => renderAdmin());
+          updateAdminSoundButton();
           renderAdmin();
         } else {
           shell.classList.remove('max-w-4xl');
@@ -1012,10 +1060,7 @@
           return `
             <div class="soft-card p-2 w-[118px] shrink-0 dir-text">
               <div class="relative w-full h-24 rounded-2xl overflow-hidden bg-[#F4EEE6] mb-1.5">
-                ${img
-                  ? `<img src="${img}" alt="${esc(title)}" class="w-full h-full object-cover" />`
-                  : `<div class="w-full h-full flex items-center justify-center text-2xl">☕</div>`
-                }
+                ${img ? `<img src="${img}" alt="${esc(title)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-2xl">☕</div>`}
                 <button type="button" data-qadd="${p.id}" class="absolute bottom-1.5 left-1.5 w-8 h-8 rounded-full bg-[#D49A3A] text-[#2E1E14] font-black text-lg flex items-center justify-center shadow cursor-pointer">+</button>
               </div>
               <div class="text-[11px] font-black text-[#9A5E34]">${p.price.toFixed(3)} ${TR[currentLang].currency}</div>
@@ -1047,10 +1092,7 @@
           return `
             <div class="soft-card p-3 flex items-center justify-between gap-3 ${!p.available ? 'opacity-60' : ''}">
               <div class="flex items-center gap-3 flex-1 min-w-0 dir-text">
-                ${img
-                  ? `<img src="${img}" alt="${esc(title)}" class="w-16 h-16 rounded-2xl object-cover shrink-0 bg-[#F4EEE6]" />`
-                  : `<div class="w-16 h-16 rounded-2xl bg-[#F4EEE6] flex items-center justify-center text-xl shrink-0">☕</div>`
-                }
+                ${img ? `<img src="${img}" alt="${esc(title)}" class="w-16 h-16 rounded-2xl object-cover shrink-0 bg-[#F4EEE6]" />` : `<div class="w-16 h-16 rounded-2xl bg-[#F4EEE6] flex items-center justify-center text-xl shrink-0">☕</div>`}
                 <div class="min-w-0">
                   <div class="font-extrabold text-sm leading-snug text-[#2E1E14]">${esc(title)}</div>
                   <div class="text-xs font-black text-[#9A5E34] mt-1">${fmt(p.price)}</div>
@@ -1115,12 +1157,8 @@
         const stickyBar = document.getElementById('stickyCartBar');
         const dot = document.getElementById('menuCartDot');
 
-        if (count > 0) {
-          dot.textContent = count;
-          dot.classList.remove('hidden');
-        } else {
-          dot.classList.add('hidden');
-        }
+        if (count > 0) { dot.textContent = count; dot.classList.remove('hidden'); }
+        else { dot.classList.add('hidden'); }
 
         if (count > 0 && activeId === 'screen-menu') {
           floatBtn.style.display = 'block';
@@ -1157,7 +1195,7 @@
 
         let total = 0;
         const summaryParts = [];
-        const itemsToIncrement = [];
+        const itemsPayload = [];
 
         ids.forEach(id => {
           const p = state.products.find(x => x.id === id);
@@ -1166,12 +1204,12 @@
           p.sold = (p.sold || 0) + q;
           total += p.price * q;
           summaryParts.push(`${q}× ${p.name_ar} (${p.price.toFixed(3)})`);
-          itemsToIncrement.push({ id: String(p.id), qty: q });
+          itemsPayload.push({ id: p.id, qty: q });
         });
 
         const typeLabel = TR.ar.orderTypes[currentOrderType] || currentOrderType;
         const orderCode = `GH-${state.nextNum++}`;
-        const localOrder = {
+        const newOrder = {
           id: orderCode,
           customer: name,
           phone,
@@ -1181,29 +1219,24 @@
           total: Number(total.toFixed(3)),
           time: 'الآن'
         };
-        state.orders.unshift(localOrder);
+
+        state.orders.unshift(newOrder);
         saveState();
 
-        let remoteSaved = false;
-        if (sb) {
+        if (sbClient) {
           try {
-            const { error: insErr } = await sb.from('orders').insert([{
+            await sbClient.from('orders').insert({
               order_code: orderCode,
               customer_name: name,
-              customer_phone: phone,
+              phone,
               order_type: typeLabel,
-              items_summary: summaryParts.join('، '),
+              summary: newOrder.summary,
               notes,
-              total: Number(total.toFixed(3))
-            }]);
-            if (!insErr) {
-              remoteSaved = true;
-              for (const item of itemsToIncrement) {
-                await sb.rpc('increment_product_sold', {
-                  p_product_id: item.id,
-                  p_qty: item.qty
-                }).catch(() => {});
-              }
+              total: newOrder.total,
+              status: 'new'
+            });
+            for (const item of itemsPayload) {
+              await sbClient.rpc('increment_product_sold', { p_id: item.id, p_qty: item.qty });
             }
           } catch (e) {}
         }
@@ -1219,10 +1252,10 @@
         renderProducts();
 
         if (waNum) {
-          toast(remoteSaved ? 'تم إرسال الطلب وحفظه ✅' : 'تم تسجيل الطلب محلياً وفتح الواتساب ✅');
+          toast(currentLang === 'ar' ? 'تم تسجيل الطلب وفتح الواتساب ✅' : 'Order saved & opening WhatsApp ✅');
           window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         } else {
-          toast(remoteSaved ? 'تم إرسال الطلب بنجاح ✅' : 'تم حفظ الطلب محلياً (تحقق من صلاحيات Supabase) ✅');
+          toast(currentLang === 'ar' ? 'تم تسجيل الطلب في لوحة التحكم بنجاح ✅' : 'Order recorded in Dashboard ✅');
           showScreen('screen-home');
         }
       }
@@ -1243,7 +1276,7 @@
           err.classList.add('hidden');
           document.getElementById('adminPinInput').value = '';
           showScreen('screen-admin');
-          toast(currentLang === 'ar' ? `تم تسجيل الدخول (${ADMIN_EMAIL})` : 'Logged in');
+          toast(currentLang === 'ar' ? 'تم تسجيل الدخول' : 'Logged in');
         } else {
           failedAttempts += 1;
           err.textContent = currentLang === 'ar' ? 'الرمز السري غير صحيح' : 'Incorrect PIN';
@@ -1257,7 +1290,6 @@
 
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         isAdminAuthed = false;
-        salesSummaryRemote = null;
         showScreen('screen-home');
         toast(currentLang === 'ar' ? 'تم تسجيل الخروج' : 'Logged out');
       });
@@ -1284,21 +1316,14 @@
 
       function renderAdmin() {
         const prods = state.products;
-        const localRev = prods.reduce((s, p) => s + p.price * (p.sold || 0), 0);
-        const totalRev = salesSummaryRemote && typeof salesSummaryRemote.total_revenue !== 'undefined'
-          ? Number(salesSummaryRemote.total_revenue)
-          : localRev;
-        const totalOrdersCount = salesSummaryRemote && typeof salesSummaryRemote.total_orders !== 'undefined'
-          ? Number(salesSummaryRemote.total_orders)
-          : state.orders.length;
-
+        const totalRev = prods.reduce((s, p) => s + p.price * (p.sold || 0), 0);
         const sigs = prods.filter(p => p.signature);
         const sigSold = sigs.reduce((s, p) => s + (p.sold || 0), 0);
         const top = [...prods].sort((a, b) => (b.sold || 0) - (a.sold || 0))[0];
 
         document.getElementById('kpiRevenue').textContent = fmt(totalRev);
         document.getElementById('kpiSigSold').textContent = `${sigSold} ${currentLang === 'ar' ? 'كوب' : 'cups'}`;
-        document.getElementById('kpiOrders').textContent = totalOrdersCount;
+        document.getElementById('kpiOrders').textContent = state.orders.length;
         document.getElementById('kpiTopSig').textContent = top && top.sold > 0 ? displayLabel(top) : '—';
 
         const tbody = document.getElementById('sigTableBody');
@@ -1328,9 +1353,10 @@
               time: 'الآن'
             });
             saveState();
-            if (sb) {
-              await sb.rpc('increment_product_sold', { p_product_id: String(p.id), p_qty: 1 }).catch(() => {});
+            if (sbClient) {
+              try { await sbClient.rpc('increment_product_sold', { p_id: p.id, p_qty: 1 }); } catch (e) {}
             }
+            unlockAndPlayChime();
             renderAdmin();
             toast(`تم تسجيل بيع "${displayLabel(p)}" (+1)`);
           });
@@ -1394,10 +1420,7 @@
           return `
             <div class="soft-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0 dir-text">
-                ${img
-                  ? `<img src="${img}" alt="${esc(p.name_ar)}" class="w-12 h-12 rounded-xl object-cover shrink-0" />`
-                  : `<div class="w-12 h-12 rounded-xl bg-[#F4EEE6] flex items-center justify-center shrink-0">☕</div>`
-                }
+                ${img ? `<img src="${img}" alt="${esc(p.name_ar)}" class="w-12 h-12 rounded-xl object-cover shrink-0" />` : `<div class="w-12 h-12 rounded-xl bg-[#F4EEE6] flex items-center justify-center shrink-0">☕</div>`}
                 <div class="min-w-0">
                   <div class="font-extrabold text-sm truncate">${esc(p.name_ar)}</div>
                   <div class="text-xs font-bold text-[#9A5E34]">${fmt(p.price)} • ${p.category === 'drinks' ? 'المشروبات' : 'السويتات'}</div>
@@ -1412,33 +1435,22 @@
             </div>`;
         }).join('');
 
-        el.querySelectorAll('[data-tsig]').forEach(b => b.addEventListener('click', async () => {
+        el.querySelectorAll('[data-tsig]').forEach(b => b.addEventListener('click', () => {
           const p = state.products.find(x => x.id === b.dataset.tsig);
-          if (!p) return;
-          p.signature = !p.signature;
-          saveState();
-          if (sb) await sb.from('products').update({ signature: p.signature }).eq('id', p.id).catch(() => {});
-          renderAdmin();
+          if (!p) return; p.signature = !p.signature; saveState(); renderAdmin();
         }));
-        el.querySelectorAll('[data-tavail]').forEach(b => b.addEventListener('click', async () => {
+        el.querySelectorAll('[data-tavail]').forEach(b => b.addEventListener('click', () => {
           const p = state.products.find(x => x.id === b.dataset.tavail);
-          if (!p) return;
-          p.available = !p.available;
-          saveState();
-          if (sb) await sb.from('products').update({ available: p.available }).eq('id', p.id).catch(() => {});
-          renderAdmin();
+          if (!p) return; p.available = !p.available; saveState(); renderAdmin();
         }));
         el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.edit)));
         el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
           const p = state.products.find(x => x.id === b.dataset.del);
           if (!p) return;
           document.getElementById('confirmText').textContent = `هل أنت متأكد من حذف "${displayLabel(p)}"؟`;
-          pendingDeleteFn = async () => {
+          pendingDeleteFn = () => {
             state.products = state.products.filter(x => x.id !== p.id);
-            saveState();
-            if (sb) await sb.from('products').delete().eq('id', p.id).catch(() => {});
-            updateCartBar();
-            renderAdmin();
+            saveState(); updateCartBar(); renderAdmin();
             toast('تم حذف الصنف', true);
           };
           const cm = document.getElementById('confirmModal');
@@ -1476,7 +1488,7 @@
         m.classList.add('hidden'); m.classList.remove('flex');
       }
 
-      document.getElementById('productForm').addEventListener('submit', async e => {
+      document.getElementById('productForm').addEventListener('submit', e => {
         e.preventDefault();
         const editId = document.getElementById('editProdId').value;
         const name_ar = document.getElementById('prodNameAr').value.trim();
@@ -1500,22 +1512,10 @@
             p.available = available;
             if (uploadedImg) p.img = uploadedImg;
             else if (urlInput) p.img = safeUrl(urlInput);
-
-            if (sb) {
-              await sb.from('products').update({
-                name_ar: p.name_ar,
-                name_en: p.name_en,
-                category: p.category,
-                price: p.price,
-                img: p.img,
-                signature: p.signature,
-                available: p.available
-              }).eq('id', p.id).catch(() => {});
-            }
           }
           toast(`تم تعديل "${name_ar}"`);
         } else {
-          const newProd = {
+          state.products.unshift({
             id: 'item_' + Date.now(),
             category,
             name_ar,
@@ -1525,24 +1525,23 @@
             signature,
             available,
             sold: 0
-          };
-          state.products.unshift(newProd);
-          if (sb) {
-            await sb.from('products').insert([{
-              id: newProd.id,
-              category: newProd.category,
-              name_ar: newProd.name_ar,
-              name_en: newProd.name_en,
-              price: newProd.price,
-              img: newProd.img,
-              signature: newProd.signature,
-              available: newProd.available,
-              sold_count: 0
-            }]).catch(() => {});
-          }
+          });
           toast(`تمت إضافة "${name_ar}" للموقع`);
         }
         saveState(); closeModal(); renderProducts(); renderQuickUpsell(); renderAdmin();
+      });
+
+      document.getElementById('adminSoundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); } catch (e) {}
+        updateAdminSoundButton();
+        if (soundEnabled) unlockAndPlayChime();
+        toast(soundEnabled ? 'تم تفعيل الصوت في لوحة التحكم 🔔' : 'تم كتم الصوت في لوحة التحكم');
+      });
+      document.getElementById('testChimeBtn').addEventListener('click', () => {
+        soundEnabled = true;
+        updateAdminSoundButton();
+        unlockAndPlayChime();
       });
 
       document.getElementById('langToggleBtn').addEventListener('click', toggleLang);
@@ -1634,11 +1633,12 @@
         document.getElementById('confirmModal').classList.remove('flex');
       });
 
+      updateAdminSoundButton();
       renderProducts();
       renderQuickUpsell();
       updateCartBar();
-      syncProductsFromSupabase();
       icons();
+      syncSupabaseData();
     })();
   </script>
 </body>
